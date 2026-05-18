@@ -29,3 +29,14 @@ export const patient = (req, res, next) => {
     });
   }
 };
+
+export const doctor = (req, res, next) => {
+  if (req.user && req.user.role === 'doctor') {
+    next();
+  } else {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Doctor only',
+    });
+  }
+};
