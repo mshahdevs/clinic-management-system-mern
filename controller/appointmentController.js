@@ -176,3 +176,53 @@ export const updateAppointmentStatus = async (req, res) => {
     });
   }
 };
+
+export const deleteAppointment = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const appointment = await Appointment.findById(id);
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Appointment not found',
+        data: {},
+      });
+    }
+
+    if (appointment.patientId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'You are not authorized to delete this appointment',
+        data: {},
+      });
+    }
+
+    if (appointment.status === 'completed') {
+      return res.status(400).json({
+        success: false,
+        message: 'Completed appointment cannot be deleted',
+        data: {},
+      });
+    }
+
+    await appointment.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Appointment deleted successfully',
+      data: {},
+    });
+  } catch (error) {
+    console.error('deleteAppointment error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete appointment',
+      data: {
+        error: error.message,
+      },
+    });
+  }
+};
